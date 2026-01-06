@@ -1,0 +1,108 @@
+
+CSCI Project 2 - TaskList
+==========================
+
+Student Name: Mingyao Sun
+Student ID: 306177656
+Date: 2025-07-18
+
+Design Description:
+-------------------
+This implementation uses a **doubly linked list** with `head` and `tail` pointers
+to support `O(1)` insertion at the back and `O(1)` removal from the front.
+
+```
+head -> [Task A] <-> [Task B] <-> [Task C] <- tail
+```
+
+* **Node struct** – stores a `std::string data`, and `prev`/`next` pointers.
+* **Members** – `head`, `tail`, and `m_size`.
+* **Rule of Three** – implemented via:
+  * Destructor `~TaskList()` → calls `freeList()`
+  * Copy‑constructor → delegates to `copyList()`
+  * Assignment operator → frees existing list then deep‑copies `rhs`
+* **Helper functions**
+  * `freeList()` – deletes every node and resets pointers/size
+  * `copyList()` – iterates through `other` and appends copies via `addBack`
+  * `getNode(int pos)` – returns pointer to node at `pos` (bi‑directional walk)
+
+Time complexity
+---------------
+| Operation         | Complexity |
+|-------------------|------------|
+| `empty`, `size`   | O(1)       |
+| `addBack`         | O(1)       |
+| `removeFront`     | O(1)       |
+| `get`, `find`     | O(n)       |
+| `clear`           | O(n)       |
+
+Pseudocode:
+-----------
+### addBack
+```
+create new Node(task)
+if tail == nullptr:
+    head = tail = newNode
+else:
+    tail.next = newNode
+    newNode.prev = tail
+    tail = newNode
+m_size++
+```
+
+### removeFront
+```
+if head == nullptr: return false
+temp = head
+head = head.next
+if head != nullptr: head.prev = nullptr
+else: tail = nullptr
+delete temp
+m_size--
+return true
+```
+
+### get
+```
+node = getNode(pos)
+if node == nullptr: return false
+task = node.data
+return true
+```
+
+### find
+```
+index = 0
+for node from head:
+    if node.data == task: return index
+    index++
+return -1
+```
+
+### clear / freeList
+```
+while head != nullptr:
+    temp = head
+    head = head.next
+    delete temp
+tail = nullptr
+m_size = 0
+```
+
+Test Cases:
+-----------
+| # | Scenario | Expected Result |
+|---|----------|-----------------|
+| 1 | New list is empty | `empty() == true`, `size() == 0` |
+| 2 | Add three tasks | `size() == 3`, order preserved |
+| 3 | `get` valid/invalid index | task string / `false` |
+| 4 | `find` existing & missing task | correct index / `-1` |
+| 5 | Remove front node | head shifts, size decrements |
+| 6 | Copy constructor deep copy | copy has same data, independent |
+| 7 | Assignment operator deep copy | object overwritten correctly |
+| 8 | Clear list | list becomes empty |
+| 9 | Memory leak check (Valgrind) | no leaks |
+|10 | Stress add/remove 10,000 | passes without crash |
+
+**Note:** Replace the placeholders above (name, ID) before submission.
+
